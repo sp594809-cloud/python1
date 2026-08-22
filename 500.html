@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="min-h-screen flex items-center justify-center px-8">
+    <div class="text-center max-w-md">
+        <div class="text-9xl mb-4">💥</div>
+        <h1 class="text-6xl font-black text-white mb-2">500</h1>
+        <p class="text-slate-400 mb-8">Something went wrong on our end.</p>
+        {% if error %}
+        <pre class="text-xs text-red-300 bg-red-900/20 p-3 rounded mb-6 overflow-auto">{{ error }}</pre>
+        {% endif %}
+        <a href="/" class="inline-block px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold rounded-xl">
+            ← Back to Course Home
+        </a>
+    </div>
+</main>
+{% endblock %}

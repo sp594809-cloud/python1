@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 Sign In — Python Mastery Course</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --bg-card: #1e293b; --accent: #3b82f6; --accent-2: #8b5cf6; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: #e2e8f0;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                radial-gradient(at 20% 30%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 80% 70%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+        }
+        .login-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .input-field {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            font-weight: 700;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.4); }
+        .logo-glow {
+            font-size: 4rem;
+            text-align: center;
+            filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.5));
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo-glow mb-2">🐍</div>
+        <h1 class="text-3xl font-black text-center text-white mb-2">Python Mastery</h1>
+        <p class="text-center text-slate-400 text-sm mb-8">From your first line to a full-stack developer.</p>
+
+        {% if error %}
+        <div class="bg-red-500/10 border border-red-500/30 text-red-300 text-sm rounded-lg p-3 mb-4">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                    Your Name
+                </label>
+                <input
+                    type="text"
+                    name="name"
+                    class="input-field"
+                    placeholder="Krish Patel"
+                    value="{{ name or '' }}"
+                    required
+                    autocomplete="name"
+                >
+            </div>
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                    Enrollment Number
+                </label>
+                <input
+                    type="text"
+                    name="enrollment_no"
+                    class="input-field"
+                    placeholder="CS2026-042"
+                    value="{{ enrollment_no or '' }}"
+                    required
+                    autocomplete="off"
+                >
+            </div>
+            <button type="submit" class="btn-primary">
+                🚀 Start Learning →
+            </button>
+        </form>
+
+        <p class="text-center text-slate-500 text-xs mt-6">
+            Your progress is saved automatically. Sign in once and you're in.
+        </p>
+    </div>
+</body>
+</html>

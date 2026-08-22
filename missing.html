@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<aside class="sidebar no-print">
+    <div class="p-6">
+        <a href="/" class="flex items-center space-x-3 mb-8">
+            <div class="text-4xl">🐍</div>
+            <div>
+                <h1 class="text-xl font-black text-white">Python Mastery</h1>
+                <p class="text-xs text-slate-400">Course Modules</p>
+            </div>
+        </a>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="max-w-3xl mx-auto px-8 py-16 text-center">
+        <div class="text-8xl mb-6">🚧</div>
+        <h1 class="text-4xl font-black text-white mb-4">Module {{ meta.id }} Coming Soon</h1>
+        <p class="text-slate-400 mb-8">
+            I'm still writing <strong class="text-white">{{ meta.title }}</strong>.<br>
+            Check back soon, or work through the modules that are already available.
+        </p>
+        <a href="/" class="inline-block px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold rounded-xl">
+            ← Back to Course Home
+        </a>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}🐍 Python Mastery Course{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-elevated: #334155;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-2: #8b5cf6;
+            --border: #334155;
+            --code-bg: #0d1117;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            margin: 0;
+        }
+        .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            z-index: 50;
+        }
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        .main-content { margin-left: 320px; min-height: 100vh; }
+
+        /* Module card hover effect */
+        .module-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(59, 130, 246, 0.3);
+        }
+        .module-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .module-card:hover::before { opacity: 1; }
+
+        /* Progress bar */
+        .progress-bar {
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.5s ease;
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg) !important;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 1.25rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            position: relative;
+        }
+        pre::before {
+            content: '🐍 python';
+            position: absolute;
+            top: 8px; right: 12px;
+            font-size: 0.7rem;
+            color: #64748b;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+        }
+        :not(pre) > code {
+            background: #1e293b;
+            color: #f472b6;
+            padding: 0.2em 0.5em;
+            border-radius: 4px;
+            font-size: 0.875em;
+            border: 1px solid #334155;
+        }
+        .codehilite { background: transparent !important; }
+
+        /* Syntax highlighting (Pygments) */
+        .codehilite .k { color: #c084fc; }   /* keyword */
+        .codehilite .kn { color: #c084fc; }  /* keyword.namespace */
+        .codehilite .s, .codehilite .s1, .codehilite .s2 { color: #86efac; } /* string */
+        .codehilite .nb { color: #60a5fa; }  /* builtin */
+        .codehilite .nf { color: #fbbf24; }  /* function */
+        .codehilite .c, .codehilite .c1 { color: #64748b; font-style: italic; } /* comment */
+        .codehilite .n { color: #e2e8f0; }   /* name */
+        .codehilite .mi { color: #f97316; }  /* number.integer */
+        .codehilite .mf { color: #f97316; }  /* number.float */
+        .codehilite .o { color: #f472b6; }   /* operator */
+        .codehilite .kc { color: #c084fc; }  /* keyword.constant */
+
+        /* Headings */
+        h1 { font-size: 2.5rem; font-weight: 800; margin: 2rem 0 1rem; line-height: 1.2; }
+        h2 { font-size: 1.875rem; font-weight: 700; margin: 2.5rem 0 1rem; padding-top: 1rem; border-top: 1px solid #334155; }
+        h3 { font-size: 1.4rem; font-weight: 600; margin: 1.5rem 0 0.75rem; color: #93c5fd; }
+        h4 { font-size: 1.15rem; font-weight: 600; margin: 1.25rem 0 0.5rem; color: #c4b5fd; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #0f172a; font-weight: 700; color: #93c5fd; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: rgba(59, 130, 246, 0.05); }
+
+        /* Blockquotes */
+        blockquote {
+            border-left: 4px solid #3b82f6;
+            padding: 0.75rem 1.25rem;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 0 8px 8px 0;
+            margin: 1.5rem 0;
+            color: #cbd5e1;
+            font-style: italic;
+        }
+
+        /* Lists */
+        ul, ol { padding-left: 1.5rem; margin: 1rem 0; }
+        li { margin: 0.5rem 0; }
+
+        /* Lesson cards */
+        .lesson-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin: 1rem 0;
+            transition: all 0.2s;
+        }
+        .lesson-card:hover { border-color: #3b82f6; background: rgba(30, 41, 59, 0.9); }
+
+        /* Glow effect for active nav item */
+        .nav-active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2) 0%, transparent 100%);
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* Checkbox for completed lessons */
+        .lesson-check {
+            appearance: none;
+            width: 20px; height: 20px;
+            border: 2px solid #475569;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .lesson-check:checked {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-color: transparent;
+        }
+        .lesson-check:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Search */
+        .search-input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            transition: all 0.2s;
+        }
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Anchor links */
+        h2, h3, h4 { scroll-margin-top: 2rem; }
+
+        /* Mobile responsive */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+
+        /* Print styles */
+        @media print {
+            .sidebar, .no-print { display: none; }
+            .main-content { margin-left: 0; }
+        }
+
+        /* Tag badge */
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% if student %}
+    <div class="fixed top-0 right-0 z-50 m-4 flex items-center gap-2 no-print">
+        <div class="bg-slate-800/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
+            <span class="text-slate-400">Signed in as</span>
+            <span class="text-white font-bold ml-1">{{ student.name }}</span>
+        </div>
+        <a href="/logout" class="bg-slate-800/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-400 hover:text-white">
+            Logout
+        </a>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <script>
+        // Track lesson completion — synced to Supabase via /api/progress
+        const CURRENT_MODULE_ID = "{{ current_module|default('') }}";
+
+        async function saveLessonToServer(lessonId, checked) {
+            try {
+                const [moduleId, ...rest] = lessonId.split('-');
+                const lessonKey = rest.join('-');
+                await fetch('/api/progress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ module_id: moduleId, lesson_id: lessonKey, completed: checked }),
+                });
+            } catch (e) {
+                console.warn('Progress sync failed:', e);
+            }
+        }
+
+        function toggleLesson(lessonId) {
+            const check = document.getElementById(`check-${lessonId}`);
+            const local = JSON.parse(localStorage.getItem('python_progress') || '{}');
+            local[lessonId] = check.checked;
+            localStorage.setItem('python_progress', JSON.stringify(local));
+            if (check.checked) saveLessonToServer(lessonId, true);
+            updateProgressDisplay();
+        }
+        function updateProgressDisplay() {
+            // Merge server progress (from template) + localStorage
+            const serverProgress = JSON.parse('{{ progress|tojson|default("{}")|safe }}');
+            const localProgress = JSON.parse(localStorage.getItem('python_progress') || '{}');
+            const progress = { ...serverProgress, ...localProgress };
+            const total = document.querySelectorAll('.lesson-check').length;
+            const done = Object.values(progress).filter(Boolean).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const bar = document.getElementById('progress-fill');
+            const txt = document.getElementById('progress-text');
+            if (bar) bar.style.width = pct + '%';
+            if (txt) txt.textContent = `${done} / ${total} lessons (${pct}%)`;
+            document.querySelectorAll('.lesson-check').forEach(c => {
+                const id = c.dataset.lesson;
+                if (progress[id]) c.checked = true;
+            });
+        }
+        document.addEventListener('DOMContentLoaded', updateProgressDisplay);
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

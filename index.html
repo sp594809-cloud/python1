@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Sidebar -->
+<aside class="sidebar no-print">
+    <div class="p-6">
+        <a href="/" class="flex items-center space-x-3 mb-8">
+            <div class="text-4xl">🐍</div>
+            <div>
+                <h1 class="text-xl font-black text-white">Python Mastery</h1>
+                <p class="text-xs text-slate-400 font-semibold">ZERO → PRO DEVELOPER</p>
+            </div>
+        </a>
+
+        <!-- Progress -->
+        <div class="mb-6 p-4 bg-slate-900/50 rounded-xl border border-slate-700">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-bold text-slate-400 uppercase">Your Progress</span>
+                <span class="text-xs text-slate-500" id="progress-text">0 / 0 lessons</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Module list -->
+        <nav class="space-y-1">
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-2">Modules</p>
+            {% for module in modules %}
+            <a href="/module/{{ module.id }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/50 transition group">
+                <span class="text-2xl">{{ module.icon }}</span>
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-semibold text-slate-200 group-hover:text-white truncate">
+                        {{ module.id }}. {{ module.title }}
+                    </div>
+                    <div class="text-xs text-slate-500">{{ module.weeks }} · {{ module.lessons }} lessons</div>
+                </div>
+            </a>
+            {% endfor %}
+        </nav>
+
+        <div class="mt-8 p-4 bg-gradient-to-br from-blue-900/30 to-purple-900/30 rounded-xl border border-blue-800/30">
+            <p class="text-xs font-bold text-blue-300 mb-1">💡 Study Tip</p>
+            <p class="text-xs text-slate-400">Type every example by hand. Muscle memory beats reading.</p>
+        </div>
+    </div>
+</aside>
+
+<!-- Main -->
+<main class="main-content">
+    <!-- Hero -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-blue-900 via-indigo-900 to-purple-900 px-8 py-16">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-500 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500 rounded-full blur-3xl"></div>
+        </div>
+        <div class="relative max-w-4xl">
+            <div class="inline-block px-3 py-1 bg-blue-500/20 border border-blue-400/30 rounded-full text-xs font-bold text-blue-300 mb-4">
+                🚀 24-WEEK COMPLETE CURRICULUM
+            </div>
+            <h1 class="text-5xl md:text-6xl font-black text-white mb-4 leading-tight">
+                Become a <span class="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Professional Python</span> Developer
+            </h1>
+            <p class="text-lg text-slate-300 mb-8 max-w-2xl">
+                From your first <code class="font-mono text-pink-300">print()</code> to building full-stack applications.
+                {{ total_lessons }} hands-on lessons across 10 modules.
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <a href="/module/01" class="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold rounded-xl hover:scale-105 transition">
+                    <span>Start Learning</span>
+                    <span>→</span>
+                </a>
+                <a href="#modules" class="inline-flex items-center space-x-2 px-6 py-3 bg-white/10 backdrop-blur text-white font-bold rounded-xl hover:bg-white/20 transition">
+                    <span>Browse Modules</span>
+                </a>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+                <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
+                    <div class="text-3xl font-black text-white">{{ modules|length }}</div>
+                    <div class="text-xs text-slate-400 mt-1">Modules</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
+                    <div class="text-3xl font-black text-white">{{ total_lessons }}+</div>
+                    <div class="text-xs text-slate-400 mt-1">Lessons</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
+                    <div class="text-3xl font-black text-white">50+</div>
+                    <div class="text-xs text-slate-400 mt-1">Practice Problems</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur rounded-xl p-4 border border-white/10">
+                    <div class="text-3xl font-black text-white">10+</div>
+                    <div class="text-xs text-slate-400 mt-1">Mini Projects</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modules Grid -->
+    <div class="px-8 py-12" id="modules">
+        <div class="max-w-6xl">
+            <h2 class="text-3xl font-black text-white mb-2">Course Modules</h2>
+            <p class="text-slate-400 mb-8">Click any module to start learning. Lessons are saved as you complete them.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for module in modules %}
+                <a href="/module/{{ module.id }}" class="module-card block bg-slate-800/50 rounded-2xl p-6 border border-slate-700 hover:border-blue-500">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="text-5xl">{{ module.icon }}</div>
+                        <span class="tag bg-slate-700 text-slate-300">{{ module.weeks }}</span>
+                    </div>
+                    <div class="mb-1 text-xs font-bold text-slate-500">MODULE {{ module.id }}</div>
+                    <h3 class="text-xl font-black text-white mb-3">{{ module.title }}</h3>
+                    <div class="flex flex-wrap gap-1.5 mb-4">
+                        {% for topic in module.topics[:4] %}
+                        <span class="text-xs px-2 py-1 bg-slate-900/50 text-slate-400 rounded-md">{{ topic }}</span>
+                        {% endfor %}
+                        {% if module.topics|length > 4 %}
+                        <span class="text-xs px-2 py-1 bg-slate-900/50 text-slate-500 rounded-md">+{{ module.topics|length - 4 }} more</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-slate-400">{{ module.lessons }} lessons</span>
+                        <span class="text-blue-400 font-bold group-hover:translate-x-1 transition">Open →</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 px-8 py-8 mt-12">
+        <div class="max-w-6xl flex flex-wrap items-center justify-between gap-4">
+            <div class="text-sm text-slate-500">
+                🐍 Python Mastery Course · Built for hands-on learners
+            </div>
+            <div class="flex gap-4 text-sm">
+                <a href="/health" class="text-slate-400 hover:text-white">Server Status</a>
+                <a href="https://www.python.org" target="_blank" class="text-slate-400 hover:text-white">Python Docs</a>
+                <a href="https://realpython.com" target="_blank" class="text-slate-400 hover:text-white">Real Python</a>
+            </div>
+        </div>
+    </footer>
+</main>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}🔒 Admin Dashboard{% endblock %}
+
+{% block content %}
+<main class="min-h-screen p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-4xl font-black text-white mb-1">🔒 Admin Dashboard</h1>
+                <p class="text-slate-400 text-sm">
+                    Manage modules and view enrolled students.
+                    {% if not supabase_ok %}
+                    <span class="text-yellow-400 font-bold">⚠ Supabase not configured (running in local mode)</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <a href="/" class="px-4 py-2 bg-slate-800 text-slate-200 rounded-lg hover:bg-slate-700 text-sm font-bold">← View Course</a>
+                <a href="/admin/logout" class="px-4 py-2 bg-red-500/20 text-red-300 rounded-lg hover:bg-red-500/30 text-sm font-bold">Logout</a>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="bg-slate-800/50 rounded-2xl p-6 border border-slate-700 mb-8">
+            <h2 class="text-xl font-black text-white mb-2">📤 Upload New Module</h2>
+            <p class="text-slate-400 text-sm mb-4">
+                Drop a <code class="text-pink-300">.md</code> file here. Filename must match the pattern:
+                <code class="text-blue-300">module-XX-name.md</code> (e.g. <code class="text-blue-300">module-04-functions.md</code>).
+            </p>
+            <form id="upload-form" class="flex flex-wrap items-center gap-3">
+                <input type="file" id="upload-file" accept=".md" class="flex-1 min-w-0 text-sm text-slate-300
+                    file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0
+                    file:text-sm file:font-bold file:bg-blue-500 file:text-white
+                    hover:file:bg-blue-600 cursor-pointer">
+                <button type="submit" class="px-5 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold rounded-lg hover:scale-105 transition">
+                    Upload →
+                </button>
+            </form>
+            <div id="upload-msg" class="mt-3 text-sm hidden"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <div class="text-3xl font-black text-white">{{ students|length }}</div>
+                <div class="text-xs text-slate-400 mt-1">Total Students</div>
+            </div>
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <div class="text-3xl font-black text-white">{{ modules|length }}</div>
+                <div class="text-xs text-slate-400 mt-1">Modules</div>
+            </div>
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <div class="text-3xl font-black text-white">{{ modules|sum(attribute='lessons') }}</div>
+                <div class="text-xs text-slate-400 mt-1">Lessons</div>
+            </div>
+            <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                <div class="text-3xl font-black text-white">
+                    {{ students|length > 0 and (students|sum(attribute='pct') / students|length)|round(0, 'floor') or 0 }}%
+                </div>
+                <div class="text-xs text-slate-400 mt-1">Avg Progress</div>
+            </div>
+        </div>
+
+        <!-- Student Roster -->
+        <div class="bg-slate-800/50 rounded-2xl border border-slate-700 overflow-hidden">
+            <div class="p-6 border-b border-slate-700">
+                <h2 class="text-xl font-black text-white">👥 Student Roster</h2>
+                <p class="text-slate-400 text-sm mt-1">All students who have signed in.</p>
+            </div>
+
+            {% if students %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-900/50 text-xs uppercase text-slate-400">
+                        <tr>
+                            <th class="px-4 py-3 text-left">Name</th>
+                            <th class="px-4 py-3 text-left">Enrollment No</th>
+                            <th class="px-4 py-3 text-left">Progress</th>
+                            <th class="px-4 py-3 text-left">Joined</th>
+                            <th class="px-4 py-3 text-left">Last Seen</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700">
+                        {% for s in students %}
+                        <tr class="hover:bg-slate-700/30">
+                            <td class="px-4 py-3 font-bold text-white">{{ s.name }}</td>
+                            <td class="px-4 py-3 text-slate-300 font-mono text-xs">{{ s.enrollment_no }}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-blue-500 to-purple-500" style="width: {{ s.pct }}%"></div>
+                                    </div>
+                                    <span class="text-xs text-slate-400">{{ s.lessons_done }} ({{ s.pct }}%)</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-slate-400">{{ s.created_at[:10] if s.created_at else '—' }}</td>
+                            <td class="px-4 py-3 text-xs text-slate-400">{{ s.last_seen_at[:16] if s.last_seen_at else '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-12 text-center text-slate-400">
+                <div class="text-5xl mb-3">📭</div>
+                <p>No students yet. Share your course URL to start collecting signups.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Modules List -->
+        <div class="bg-slate-800/50 rounded-2xl border border-slate-700 mt-8 overflow-hidden">
+            <div class="p-6 border-b border-slate-700">
+                <h2 class="text-xl font-black text-white">📚 Modules on Disk</h2>
+                <p class="text-slate-400 text-sm mt-1">Found in <code class="text-blue-300">content/</code> folder.</p>
+            </div>
+            <div class="divide-y divide-slate-700">
+                {% for m in modules %}
+                <div class="p-4 flex items-center justify-between hover:bg-slate-700/30">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">{{ m.icon }}</span>
+                        <div>
+                            <div class="font-bold text-white">{{ m.id }}. {{ m.title }}</div>
+                            <div class="text-xs text-slate-400 font-mono">{{ m.file }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-slate-400">{{ m.lessons }} lessons</span>
+                        <a href="/module/{{ m.id }}" target="_blank" class="text-xs text-blue-400 hover:text-blue-300">Preview →</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+document.getElementById('upload-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file = document.getElementById('upload-file').files[0];
+    if (!file) return;
+    const msg = document.getElementById('upload-msg');
+    msg.classList.remove('hidden');
+    msg.textContent = 'Uploading...';
+    msg.className = 'mt-3 text-sm text-slate-400';
+
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+        const r = await fetch('/admin/upload', { method: 'POST', body: fd });
+        const j = await r.json();
+        if (j.status === 'ok') {
+            msg.textContent = '✅ ' + j.message + ' — refreshing...';
+            msg.className = 'mt-3 text-sm text-green-400';
+            setTimeout(() => location.reload(), 1200);
+        } else {
+            msg.textContent = '❌ ' + (j.message || 'Upload failed');
+            msg.className = 'mt-3 text-sm text-red-400';
+        }
+    } catch (err) {
+        msg.textContent = '❌ Network error: ' + err.message;
+        msg.className = 'mt-3 text-sm text-red-400';
+    }
+});
+</script>
+{% endblock %}
